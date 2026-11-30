@@ -1,0 +1,48 @@
+{
+  "name": "uzhavar-connect",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx prisma/seed.ts",
+    "verify": "tsx scripts/verify.ts",
+    "sync:mandi": "tsx scripts/sync-mandi.ts",
+    "verify:ui": "tsx scripts/verify-ui.ts",
+    "dispatch:baskets": "tsx scripts/dispatch-baskets.ts",
+    "verify:phase2": "tsx scripts/verify-phase-two.ts",
+    "verify:phase2-ui": "tsx scripts/verify-phase-two-ui.ts",
+    "migrate:kyc": "tsx scripts/backfill-kyc.ts",
+    "verify:phase3": "tsx scripts/verify-phase-three.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "@tanstack/react-query": "5.90.5",
+    "bcryptjs": "3.0.2",
+    "framer-motion": "14.14.0",
+    "jose": "6.1.0",
+    "lucide-react": "0.546.0",
+    "next": "15.5.15",
+    "qrcode": "1.5.4",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "recharts": "3.3.0",
+    "sharp": "0.34.5",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.16",
+    "@types/node": "22.18.11",
+    "@types/qrcode": "1.5.5",
+    "@types/react": "19.1.16",
+    "@types/react-dom": "19.1.9",
+    "playwright": "1.58.2",
+    "prisma": "6.19.0",
+    "tailwindcss": "4.1.16",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,430 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+enum Role {
+  FARMER
+  CONSUMER
+  B2B_BUYER
+  LOGISTICS
+  ADMIN
+}
+enum Category {
+  VEGETABLES
+  FRUITS
+  GREENS
+  STAPLES
+}
+enum Grade {
+  GRADE_A
+  GRADE_B
+  GRADE_C
+}
+enum Farming {
+  NATURAL
+  ORGANIC
+  REGULAR
+}
+enum Stock {
+  IN_STOCK
+  LOW_STOCK
+  SOLD_OUT
+}
+enum PoolStatus {
+  OPEN
+  TARGET_MET
+  DISPATCHED
+}
+enum LotStatus {
+  OPEN
+  ACCEPTED
+  CLOSED
+}
+enum OrderType {
+  DIRECT
+  GROUP_BUY
+  B2B_BID
+  SURPLUS_RESCUE
+  WEEKLY_BASKET
+}
+enum OrderStatus {
+  CONFIRMED
+  PACKED
+  IN_TRANSIT
+  DELIVERED
+}
+enum RunStatus {
+  ASSIGNED
+  PICKED_UP
+  DELIVERED
+}
+enum EscrowStatus {
+  HELD
+  RELEASED
+  DISPUTED
+  REFUNDED
+}
+enum LedgerType {
+  ESCROW_RELEASE
+  LOGISTICS_PAYOUT
+  DISPUTE_REFUND
+}
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+enum DisputeReason {
+  QUALITY_ISSUE
+  SHORT_WEIGHT
+  DAMAGED_IN_TRANSIT
+}
+enum DisputeStatus {
+  OPEN
+  RESOLVED_FARMER
+  RESOLVED_PARTIAL
+  RESOLVED_REFUND
+}
+enum BasketTier {
+  ESSENTIAL_5KG
+  FAMILY_10KG
+  ORGANIC_8KG
+}
+enum DeliveryDay {
+  WEDNESDAY
+  SATURDAY
+  SUNDAY
+}
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+}
+enum NotificationChannel {
+  IN_APP
+  WHATSAPP
+  SMS
+}
+model User {
+  id String @id @default(cuid())
+  name String
+  phone String? @unique
+  email String? @unique
+  passwordHash String
+  role Role
+  district String
+  village String?
+  verified Boolean @default(false)
+  kycStatus KycStatus @default(PENDING)
+  landParcelId String?
+  kycSubmittedAt DateTime?
+  kycReviewedAt DateTime?
+  kycReviewNote String?
+  upiId String?
+  walletBalance Int @default(0)
+  createdAt DateTime @default(now())
+  listings ProduceListing[]
+  contributions GroupBuyContribution[]
+  lots BulkLot[] @relation("Grower")
+  wonLots BulkLot[] @relation("Winner")
+  bids BulkBid[]
+  purchases Order[] @relation("Buyer")
+  sales Order[] @relation("Seller")
+  runs LogisticsRun[]
+  holds EscrowTransaction[] @relation("Payer")
+  receivables EscrowTransaction[] @relation("Payee")
+  ledger WalletLedger[]
+  disputes Dispute[] @relation("Reporter")
+  resolvedDisputes Dispute[] @relation("Reviewer")
+  subscriptions BasketSubscription[]
+  notifications NotificationLog[]
+  messages LotMessage[] @relation("Sender")
+  inquiries LotMessage[] @relation("Inquirer")
+}
+model MandiBenchmark {
+  id String @id @default(cuid())
+  cropName String
+  tamilName String
+  district String
+  wholesaleRatePerKg Int
+  cityRetailRatePerKg Int
+  source String @default("Demo")
+  observedAt DateTime?
+  updatedAt DateTime @updatedAt
+  @@unique([cropName,district])
+}
+model ProduceListing {
+  id String @id @default(cuid())
+  farmerId String
+  farmer User @relation(fields:[farmerId],references:[id])
+  cropName String
+  tamilName String
+  category Category
+  imageUrl String?
+  grade Grade
+  farmingType Farming
+  availableKg Int
+  farmerPricePerKg Int
+  logisticsFeePerKg Int @default(5)
+  platformFeePerKg Int @default(2)
+  retailComparePricePerKg Int?
+  harvestedAt DateTime
+  status Stock @default(IN_STOCK)
+  district String
+  village String?
+  createdAt DateTime @default(now())
+  pools GroupBuyPool[]
+  items OrderItem[]
+  quality QualityCheck?
+  @@index([farmerId])
+  @@index([category,district])
+}
+model GroupBuyPool {
+  id String @id @default(cuid())
+  localityName String
+  city String
+  listingId String
+  listing ProduceListing @relation(fields:[listingId],references:[id])
+  targetKg Int
+  currentKg Int @default(0)
+  discountedLogisticsPerKg Int
+  cutoffAt DateTime
+  status PoolStatus @default(OPEN)
+  contributions GroupBuyContribution[]
+  run LogisticsRun?
+}
+model GroupBuyContribution {
+  id String @id @default(cuid())
+  poolId String
+  pool GroupBuyPool @relation(fields:[poolId],references:[id])
+  buyerId String
+  buyer User @relation(fields:[buyerId],references:[id])
+  quantityKg Int
+  totalAmount Int
+  orderId String @unique
+  order Order @relation(fields:[orderId],references:[id])
+  createdAt DateTime @default(now())
+}
+model BulkLot {
+  id String @id @default(cuid())
+  farmerId String
+  farmer User @relation("Grower",fields:[farmerId],references:[id])
+  cropName String
+  tamilName String
+  quantityKg Int
+  floorPricePerKg Int
+  currentHighestBidPerKg Int?
+  highestBidderId String?
+  highestBidder User? @relation("Winner",fields:[highestBidderId],references:[id])
+  isSurplusRescue Boolean @default(false)
+  grade Grade
+  harvestedAt DateTime
+  expiresAt DateTime
+  status LotStatus @default(OPEN)
+  bids BulkBid[]
+  messages LotMessage[]
+  order Order?
+  createdAt DateTime @default(now())
+}
+model BulkBid {
+  id String @id @default(cuid())
+  lotId String
+  lot BulkLot @relation(fields:[lotId],references:[id])
+  buyerId String
+  buyer User @relation(fields:[buyerId],references:[id])
+  bidPricePerKg Int
+  deliveryAddress String?
+  createdAt DateTime @default(now())
+  @@index([lotId])
+}
+model Order {
+  id String @id @default(cuid())
+  orderCode String @unique
+  buyerId String
+  buyer User @relation("Buyer",fields:[buyerId],references:[id])
+  farmerId String
+  farmer User @relation("Seller",fields:[farmerId],references:[id])
+  orderType OrderType
+  totalAmount Int
+  farmerPayoutAmount Int
+  logisticsAmount Int
+  platformFeeAmount Int
+  deliveryAddress String
+  status OrderStatus @default(CONFIRMED)
+  logisticsRunId String
+  logisticsRun LogisticsRun @relation(fields:[logisticsRunId],references:[id])
+  createdAt DateTime @default(now())
+  items OrderItem[]
+  escrow EscrowTransaction?
+  contribution GroupBuyContribution?
+  ledger WalletLedger[]
+  dispute Dispute?
+  notifications NotificationLog[]
+  basketDispatchId String?
+  basketDispatch BasketDispatch? @relation(fields:[basketDispatchId],references:[id])
+  bulkLotId String? @unique
+  bulkLot BulkLot? @relation(fields:[bulkLotId],references:[id])
+  @@index([buyerId])
+  @@index([farmerId])
+  @@index([logisticsRunId])
+}
+model OrderItem {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields:[orderId],references:[id])
+  listingId String?
+  listing ProduceListing? @relation(fields:[listingId],references:[id])
+  cropName String
+  quantityKg Int
+  unitPrice Int
+  retailComparePricePerKg Int?
+}
+model LogisticsRun {
+  id String @id @default(cuid())
+  runCode String @unique
+  driverId String?
+  driver User? @relation(fields:[driverId],references:[id])
+  originDistrict String
+  destinationDistrict String
+  originCluster String
+  destinationHub String
+  vehicleNumber String?
+  batchQrCode String @unique
+  totalWeightKg Int @default(0)
+  pickupTime DateTime
+  status RunStatus @default(ASSIGNED)
+  updatedAt DateTime @updatedAt
+  scheduledFor DateTime?
+  pickedUpAt DateTime?
+  deliveredAt DateTime?
+  orders Order[]
+  groupPoolId String? @unique
+  groupPool GroupBuyPool? @relation(fields:[groupPoolId],references:[id])
+  @@index([originDistrict,destinationDistrict,status])
+}
+model EscrowTransaction {
+  id String @id @default(cuid())
+  orderId String @unique
+  order Order @relation(fields:[orderId],references:[id])
+  buyerId String
+  buyer User @relation("Payer",fields:[buyerId],references:[id])
+  farmerId String
+  farmer User @relation("Payee",fields:[farmerId],references:[id])
+  totalHeldAmount Int
+  farmerNetAmount Int
+  logisticsNetAmount Int
+  upiReference String @unique
+  status EscrowStatus @default(HELD)
+  releasedAt DateTime?
+  farmerPaidAmount Int?
+  logisticsPaidAmount Int?
+  refundedAmount Int @default(0)
+}
+model WalletLedger {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id])
+  orderId String
+  order Order @relation(fields:[orderId],references:[id])
+  amount Int
+  type LedgerType
+  note String
+  createdAt DateTime @default(now())
+  @@unique([orderId,type])
+  @@index([userId,createdAt])
+}
+model QualityCheck {
+  id String @id @default(cuid())
+  listingId String @unique
+  listing ProduceListing @relation(fields:[listingId],references:[id])
+  imageUrl String
+  grade Grade
+  freshnessScore Int
+  defectFlags Json
+  checkedAt DateTime @default(now())
+}
+model Dispute {
+  id String @id @default(cuid())
+  orderId String @unique
+  order Order @relation(fields:[orderId],references:[id])
+  raisedById String
+  raisedBy User @relation("Reporter",fields:[raisedById],references:[id])
+  reason DisputeReason
+  evidenceNote String
+  photoUrl String?
+  status DisputeStatus @default(OPEN)
+  resolutionNote String?
+  refundAmount Int @default(0)
+  resolvedById String?
+  resolvedBy User? @relation("Reviewer",fields:[resolvedById],references:[id])
+  createdAt DateTime @default(now())
+  resolvedAt DateTime?
+  @@index([status,createdAt])
+}
+model BasketSubscription {
+  id String @id @default(cuid())
+  buyerId String
+  buyer User @relation(fields:[buyerId],references:[id])
+  tier BasketTier
+  weeklyPrice Int
+  farmerShareAmount Int
+  deliveryDay DeliveryDay
+  excludedCrops Json
+  deliveryAddress String
+  status SubscriptionStatus @default(ACTIVE)
+  nextDeliveryAt DateTime
+  lastDemoDispatchAt DateTime?
+  createdAt DateTime @default(now())
+  dispatches BasketDispatch[]
+  @@index([status,nextDeliveryAt])
+  @@index([buyerId])
+}
+model BasketDispatch {
+  id String @id @default(cuid())
+  subscriptionId String
+  subscription BasketSubscription @relation(fields:[subscriptionId],references:[id])
+  scheduledFor DateTime
+  createdAt DateTime @default(now())
+  orders Order[]
+  @@unique([subscriptionId,scheduledFor])
+}
+model NotificationLog {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id])
+  channel NotificationChannel
+  titleEn String
+  titleTa String
+  bodyEn String
+  bodyTa String
+  read Boolean @default(false)
+  relatedOrderId String?
+  relatedOrder Order? @relation(fields:[relatedOrderId],references:[id])
+  createdAt DateTime @default(now())
+  @@index([userId,read,createdAt])
+}
+model LotMessage {
+  id String @id @default(cuid())
+  lotId String
+  lot BulkLot @relation(fields:[lotId],references:[id])
+  senderId String
+  sender User @relation("Sender",fields:[senderId],references:[id])
+  buyerId String
+  buyer User @relation("Inquirer",fields:[buyerId],references:[id])
+  message String
+  createdAt DateTime @default(now())
+  @@index([lotId,buyerId,createdAt])
+}
+model DemandSignal {
+  id String @id @default(cuid())
+  city String
+  cropName String
+  tamilName String
+  demandIndex Int
+  supplyGapKg Int
+  priceTrendPct Float
+  updatedAt DateTime @updatedAt
+  @@unique([city,cropName])
+}
