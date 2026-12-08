@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 import { ApiError } from "./auth";
 
-export async function payload<T>(req:NextRequest,schema:z.ZodType<T,z.ZodTypeDef,unknown>) {
+export async function payload<T>(req:NextRequest,schema:z.ZodType<T>) {
   let input:unknown;
   try { input = await req.json(); }
   catch { throw new ApiError(400,"Send a valid JSON request"); }

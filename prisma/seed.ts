@@ -1,9 +1,9 @@
 import { hash } from "bcryptjs";
-import { PrismaClient, type Role } from "@prisma/client";
+import type { Role } from "@prisma/client";
+import { db } from "../src/server/db";
 import { crops, cropImage, demoPassword, demos } from "../src/lib/catalog";
 import { seedPhaseTwo } from "./phase-two-seed";
 
-const db = new PrismaClient({datasourceUrl:process.env.UZHAVAR_DATABASE_URL});
 const hour = 3600000;
 const relative = (hours:number) => new Date(Date.now()+hours*hour);
 

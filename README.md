@@ -260,6 +260,19 @@ Uzhavar-Connect/
 
 ## ⚙️ Runtime Configuration
 
+### Vercel deployment
+
+Connect a dedicated Turso database to the Vercel project and set `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and a random `SESSION_SECRET` of at least 32 characters in the production environment.
+Initialize a new Turso database with the SQL from the command below. Apply the SQL once before deploying.
+
+```bash
+npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script
+```
+
+For a public showcase, run `npm run seed` against the dedicated Turso database to load sample listings. Visitors can register their own accounts. The shared demo sign-ins are for local development.
+
+### Local and optional services
+
 - **Demo services** simulate UPI, SMS, and WhatsApp and record their outcomes in SQLite. Photo grading uses an image heuristic. Browser speech and camera scanning fall back to sample transcripts and manual batch-code entry.
 - **Market rates** start with illustrative mandi benchmarks. Set `MANDI_FEED_URL` and optionally `MANDI_FEED_TOKEN`, then run `npm run sync:mandi`. The HTTPS feed accepts records with `cropName`, `tamilName`, `district`, `wholesaleRatePerKg`, `cityRetailRatePerKg`, `source`, and ISO `observedAt`.
 - **Recurring dispatch** runs at 08:00 IST on the selected delivery day when `npm run dispatch:baskets` is called by a scheduler. Demo mode also offers immediate dispatch.

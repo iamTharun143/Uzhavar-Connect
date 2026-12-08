@@ -1,8 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import { db } from "../src/server/db";
 import { z } from "zod";
 import { cropFor,districts } from "../src/lib/catalog";
 
-const db = new PrismaClient({datasourceUrl:process.env.UZHAVAR_DATABASE_URL});
 const feed = z.array(z.object({
   cropName:z.string().trim().min(2).max(80),
   tamilName:z.string().trim().min(2).max(80),
