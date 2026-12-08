@@ -215,7 +215,7 @@ npm run seed
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [localhost:3000/login](http://localhost:3000/login), expand **Demo accounts**, select a role, and sign in. All seeded accounts use `HarvestDemo26`.
+Open [localhost:3000/login](http://localhost:3000/login) and click **Sign in** to use the prefilled demo buyer. Expand **Demo accounts** to try another local role. All seeded accounts use `HarvestDemo26`.
 
 | Demo role | Email | Workspace |
 | --- | --- | --- |
@@ -271,7 +271,7 @@ Initialize a new Turso database with the SQL from the command below. Apply the S
 npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script
 ```
 
-For a public showcase, run `npm run seed` against the dedicated Turso database to load sample listings. Visitors can register their own accounts. The shared demo sign-ins are for local development.
+For a public showcase, run `npm run seed` against the dedicated Turso database to load sample listings. The live sign-in form prefills the demo buyer credentials. Each demo sign-in opens a separate buyer workspace. Visitors can also register their own accounts, and the other seeded roles are available in local development.
 
 ### Local and optional services
 

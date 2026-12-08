@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Boxes, ChevronDown, Eye, EyeOff, MapPin, ShieldCheck, ShoppingBasket, Sprout, Truck } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
-import { demoPassword,demos,districts,roles } from "@/lib/catalog";
+import { demoBuyerEmail,demoPassword,demos,districts,roles } from "@/lib/catalog";
 import { demoAdmin } from "@/lib/phase-two";
 import { loginSchema,registerSchema } from "@/lib/schemas";
 import { Brand,field,Message,readForm } from "./shared";
@@ -19,8 +19,8 @@ export function AuthPage({register=false,showDemo=false,returnTo}:{register?:boo
   const demoId=useId();
   const reduced=useReducedMotion();
   useEffect(()=>setReady(true),[]);
-  const [identifier,setIdentifier] = useState("");
-  const [password,setPassword] = useState("");
+  const [identifier,setIdentifier] = useState(register?"":demoBuyerEmail);
+  const [password,setPassword] = useState(register?"":demoPassword);
   const [role,setRole] = useState<typeof roles[number]>("CONSUMER");
   const [validation,setValidation] = useState("");
   const login = useMutation({mutationFn:api.login,onSuccess:result=>location.assign(returnTo??result.redirect)});
@@ -45,6 +45,7 @@ export function AuthPage({register=false,showDemo=false,returnTo}:{register?:boo
           {register&&<><fieldset className="role-fieldset"><legend>Workspace</legend><div className="role-grid">{demos.map((demo,index)=>{const Icon=icons[index];return <label className={demo.role===role?"role-option selected":"role-option"} key={demo.role}><input type="radio" name="role" value={demo.role} checked={demo.role===role} onChange={()=>setRole(demo.role)}/><Icon size={18}/>{demo.label}</label>;})}</div></fieldset><label>Full name<input name="name" autoComplete="name" placeholder="Your name" required/></label><div className="form-row"><label>Email<input name="email" type="email" autoComplete="email" placeholder="you@example.com"/></label><label>Mobile<input name="phone" type="tel" autoComplete="tel" placeholder="10-digit number"/></label></div><div className="form-row"><label>District<select name="district" defaultValue="" required><option value="" disabled>Select district</option>{districts.map(district=><option key={district}>{district}</option>)}</select></label><label>Village or locality<input name="village" placeholder="Optional"/></label></div></>}
           {!register&&<label>Email or phone<input value={identifier} onChange={event=>setIdentifier(event.target.value)} autoComplete="username" placeholder="Email address or mobile number" required/></label>}
           <label>Password<span className="password-field"><input value={password} onChange={event=>setPassword(event.target.value)} type={show?"text":"password"} autoComplete={register?"new-password":"current-password"} placeholder={register?"At least 8 characters":"Enter your password"} required/><button aria-label={show?"Hide password":"Show password"} type="button" onClick={()=>setShow(!show)}><span>{show?"Hide":"Show"}</span>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>
+          {!register&&identifier===demoBuyerEmail&&<p className="muted">Demo buyer credentials are prefilled. You can replace them with your own.</p>}
           <Message error={validation||login.error||signup.error}/>
           <TactileButton type="submit" className="button primary auth-submit" disabled={!ready||login.isPending||signup.isPending}>{login.isPending||signup.isPending?"Please wait…":title}</TactileButton>
         </form>

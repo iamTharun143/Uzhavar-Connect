@@ -8,6 +8,7 @@ export const demos = [
   { role:"B2B_BUYER", label:"Bulk Buyer", email:"bulk@uzhavar.demo", icon:"boxes" },
   { role:"LOGISTICS", label:"Logistics", email:"driver@uzhavar.demo", icon:"truck" },
 ] as const;
+export const demoBuyerEmail = demos[1].email;
 export const demoPassword = "HarvestDemo26";
 type Crop = { cropName:string; tamilName:string; category:typeof categories[number]; slug:string; aliases:string[]; wholesale:number; retail:number };
 export const crops: Crop[] = [
