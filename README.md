@@ -4,6 +4,8 @@
 
 **A bilingual farm-to-market platform for Tamil Nadu that connects growers with household and wholesale buyers through direct sales, pooled delivery, and QR batch traceability.**
 
+**[Open Uzhavar Connect on Vercel](https://uzhavar-connect-aurex-e926.vercel.app/)**
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=next.js)](https://nextjs.org/)
